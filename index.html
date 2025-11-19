@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Teacher Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { min-height: 100vh; background: #f3f4f6; color: #0f172a; display: flex; flex-direction: column; }
+    header { padding: 1rem 2rem; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; background: #ffffff; position: sticky; top: 0; z-index: 10; }
+    .brand { font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.8rem; color: #16a34a; }
+    .nav-links a { color: #4b5563; text-decoration: none; font-size: 0.85rem; margin-left: 1rem; }
+    .nav-links a:hover { color: #111827; }
+    .theme-toggle {
+      font-size: 0.75rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 0.25rem 0.7rem;
+      background: #f9fafb;
+      color: #111827;
+      cursor: pointer;
+      margin-left: 1rem;
+    }
+    main { padding: 2rem; max-width: 1100px; width: 100%; margin: 0 auto; }
+    h1 { font-size: 1.8rem; margin-bottom: 0.25rem; color: #111827; }
+    .subtitle { color: #4b5563; font-size: 0.9rem; margin-bottom: 1.75rem; }
+    .layout { display: grid; grid-template-columns: 2.2fr 1.3fr; gap: 1.75rem; align-items: flex-start; }
+    .card { background: #ffffff; border-radius: 0; padding: 1.5rem 1.75rem; border: 1px solid #e5e7eb; box-shadow: 0 10px 30px rgba(15,23,42,0.08); }
+    .card h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #111827; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.85rem; }
+    thead { background: #f9fafb; }
+    th, td { padding: 0.55rem 0.5rem; text-align: left; }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
+    tbody tr:nth-child(even) { background: #ffffff; }
+    tbody tr:nth-child(odd) { background: #f9fafb; }
+    tbody tr:hover { background: #ecfdf5; }
+    td { border-bottom: 1px solid #e5e7eb; }
+    .badge { display: inline-flex; align-items: center; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.7rem; background: #dcfce7; color: #166534; font-weight: 600; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.45rem 0.8rem; border-radius: 999px; border: none; cursor: pointer; font-size: 0.8rem; font-weight: 500; text-decoration: none; }
+    .btn-primary { background: #22c55e; color: #022c22; }
+    .btn-primary:hover { background: #16a34a; }
+    .btn-outline { background: transparent; color: #111827; border: 1px solid #d1d5db; }
+    .btn-outline:hover { background: #e5f9ed; }
+    form label { display: block; font-size: 0.8rem; margin-bottom: 0.25rem; color: #4b5563; }
+    form input, form select { width: 100%; padding: 0.55rem 0.65rem; border-radius: 0; border: 1px solid #d1d5db; background: #f9fafb; color: #111827; font-size: 0.85rem; }
+    form input:focus, form select:focus { outline: none; border-color: #22c55e; box-shadow: 0 0 0 1px #22c55e66; }
+    .field { margin-bottom: 0.7rem; }
+    .muted { font-size: 0.75rem; color: #6b7280; margin-top: 0.35rem; }
+    .lists-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+    .list-box { background: #ffffff; border: 1px solid #e5e7eb; padding: 1.25rem 1.5rem; border-radius: 0; box-shadow: 0 10px 30px rgba(15,23,42,0.08); }
+    .list-box h2 { font-size: 1rem; margin-bottom: 0.8rem; color: #ecfdf5; }
+    .student-list { list-style: none; min-height: 120px; border: 1px dashed #d1d5db; padding: 0.6rem; background: #f9fafb; }
+    .student-item { padding: 0.4rem 0.55rem; margin-bottom: 0.35rem; background: #bbf7d0; color: #065f46; font-size: 0.85rem; cursor: grab; border-radius: 999px; border: 1px solid #86efac; }
+    .student-item.dragging { opacity: 0.6; }
+    .student-list.drop-target { outline: 2px dashed #16a34a; outline-offset: 2px; }
+
+    /* Highlight My Class list slightly */
+    #my-class-list { background: #ecfdf5; border-color: #16a34a; }
+    #my-class-list .student-item { background: #bbf7d0; }
+
+    /* Fullscreen overlay for My Class details */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+    .overlay-backdrop.active { display: flex; }
+    .overlay {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      width: 90%;
+      max-width: 900px;
+      max-height: 90vh;
+      padding: 1.75rem 2rem;
+      overflow: auto;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+      border-radius: 0;
+    }
+    .overlay-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .overlay-title { font-size: 1.2rem; color: #111827; }
+    .overlay-close { cursor: pointer; font-size: 0.9rem; color: #f97316; border: 1px solid #f97316; padding: 0.3rem 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; background: transparent; }
+    .overlay-grid { display: grid; grid-template-columns: 1.1fr 1.6fr; gap: 1.5rem; }
+    .overlay-card-title { font-size: 0.95rem; margin-bottom: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.08em; }
+    .my-class-student { padding: 0.4rem 0.55rem; margin-bottom: 0.35rem; background: #ecfdf5; border: 1px solid #16a34a; font-size: 0.85rem; cursor: pointer; }
+    .my-class-student.active { background: #16a34a; color: #022c22; }
+    .overlay form label { font-size: 0.8rem; color: #d1fae5; margin-bottom: 0.2rem; display: block; }
+    .overlay form input, .overlay form textarea, .overlay form select {
+      width: 100%;
+      padding: 0.55rem 0.65rem;
+      border-radius: 0;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #111827;
+      font-size: 0.85rem;
+      margin-bottom: 0.6rem;
+    }
+    .overlay form input:focus, .overlay form textarea:focus, .overlay form select:focus {
+      outline: none;
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px #22c55e66;
+    }
+    .overlay .btn-primary { margin-top: 0.3rem; }
+
+    /* Dark mode overrides */
+    body.dark-mode { background: #020617; color: #e5e7eb; }
+    body.dark-mode header { background: #020617; border-color: #111827; }
+    body.dark-mode .brand { color: #bbf7d0; }
+    body.dark-mode .nav-links a { color: #e5e7eb; }
+    body.dark-mode h1 { color: #f9fafb; }
+    body.dark-mode .subtitle { color: #9ca3af; }
+    body.dark-mode .card, body.dark-mode .list-box { background: #020617; border-color: #0f172a; box-shadow: 0 18px 40px rgba(0,0,0,0.65); }
+    body.dark-mode table thead { background: #020617; }
+    body.dark-mode th { color: #a7f3d0; border-color: #0f766e; }
+    body.dark-mode tbody tr:nth-child(even) { background: #020617; }
+    body.dark-mode tbody tr:nth-child(odd) { background: #030712; }
+    body.dark-mode tbody tr:hover { background: #0f172a; }
+    body.dark-mode td { border-color: #020617; }
+    body.dark-mode .badge { background: #022c22; color: #bbf7d0; }
+    body.dark-mode .btn-outline { color: #e5e7eb; border-color: #4b5563; }
+    body.dark-mode form label { color: #d1fae5; }
+    body.dark-mode form input, body.dark-mode form select { background: #020617; border-color: #1f2937; color: #e5e7eb; }
+    body.dark-mode .muted { color: #9ca3af; }
+    body.dark-mode .student-list { background: #020617; border-color: #0f766e; }
+    body.dark-mode .student-item { background: #047857; color: #ecfdf5; border-color: #0f766e; }
+    body.dark-mode #my-class-list { background: #022c22; }
+    body.dark-mode .overlay { background: #022c22; border-color: #16a34a; }
+    body.dark-mode .overlay-title { color: #ecfdf5; }
+    body.dark-mode .overlay-card-title { color: #bbf7d0; }
+    body.dark-mode .my-class-student { background: #064e3b; border-color: #16a34a; }
+    body.dark-mode .overlay form input, body.dark-mode .overlay form textarea, body.dark-mode .overlay form select { background: #020617; border-color: #0f766e; color: #ecfdf5; }
+    body.dark-mode .theme-toggle { background: #020617; color: #e5e7eb; border-color: #4b5563; }
+    .overlay .btn-primary { margin-top: 0.3rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">Maitama Islamic Centre</div>
+      <div style="font-size:0.85rem;color:#9ca3af;">Qur'an Memorization School &mdash; Teacher Dashboard</div>
+    </div>
+    <div class="nav-links">
+      <button type="button" id="theme-toggle" class="theme-toggle">Dark mode</button>
+      <a href="login.html">Logout</a>
+    </div>
+  </header>
+  <main>
+    <h1>Welcome, Ustadh Ahmed</h1>
+    <p class="subtitle">View your students and manage their Qur'an memorization progress.</p>
+    <section class="lists-layout">
+      <div class="list-box">
+        <h2 id="all-students-title">All Students</h2>
+        <p class="muted">Drag a student into your class to assign them.</p>
+        <ul id="all-students-list" class="student-list"></ul>
+      </div>
+      <div class="list-box" id="my-class-box">
+        <h2 id="my-class-title">My Class</h2>
+        <p class="muted">Drop students here to add them to your class.</p>
+        <ul id="my-class-list" class="student-list"></ul>
+      </div>
+    </section>
+    <!-- Fullscreen overlay for My Class reviews -->
+    <div id="my-class-overlay" class="overlay-backdrop">
+      <div class="overlay">
+        <div class="overlay-header">
+          <div class="overlay-title">My Class &mdash; Daily Reviews</div>
+          <button id="overlay-close" class="overlay-close">Close</button>
+        </div>
+        <div class="overlay-grid">
+          <div>
+            <div class="overlay-card-title">Students in My Class</div>
+            <div id="overlay-students"></div>
+          </div>
+          <div>
+            <div class="overlay-card-title">Daily Review</div>
+            <form id="review-form">
+              <label>Student</label>
+              <input id="review-student" type="text" readonly placeholder="Select a student from the list" />
+              <label for="review-date">Date</label>
+              <input id="review-date" type="date" />
+              <label for="review-rating">Rating for today (10)</label>
+              <select id="review-rating">
+                <option value="">Choose rating</option>
+                <option value="1">1 - Needs a lot of work</option>
+                <option value="2">2 - Below expected</option>
+                <option value="3">3 - Acceptable</option>
+                <option value="4">4 - Very good</option>
+                <option value="5">5 - Excellent</option>
+              </select>
+              <label for="review-notes">Today's remarks</label>
+              <textarea id="review-notes" rows="4" placeholder="Write feedback about memorization, mistakes, and tajweed for today."></textarea>
+              <button type="submit" class="btn btn-primary">Save Review (Demo)</button>
+              <p class="muted">This is a demo. In a full system, reviews would be saved for each student and day.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    // Drag-and-drop lists
+    const allStudentsList = document.getElementById('all-students-list');
+    const themeToggle = document.getElementById('theme-toggle');
+    const myClassList = document.getElementById('my-class-list');
+    const myClassBox = document.getElementById('my-class-box');
+    const overlayBackdrop = document.getElementById('my-class-overlay');
+    const overlayClose = document.getElementById('overlay-close');
+    const overlayStudents = document.getElementById('overlay-students');
+    const reviewForm = document.getElementById('review-form');
+    const reviewStudent = document.getElementById('review-student');
+    const reviewDate = document.getElementById('review-date');
+    const reviewRating = document.getElementById('review-rating');
+    const reviewNotes = document.getElementById('review-notes');
+
+    // Demo students list (same for every teacher, only loaded after sign-in)
+    const demoStudents = [
+      'Ahmad Ali — Level 3',
+      'Fatimah Musa — Level 2',
+      'Yusuf Abdullahi — Level 1',
+      'Aisha Suleiman — Level 1',
+      'Maryam Idris — Level 2',
+      'Ibrahim Usman — Level 3',
+      'Khalid Musa — Level 2',
+      'Zainab Umar — Level 1',
+      'Abdullah Ahmed — Level 4',
+      'Hafsat Bello — Level 3',
+      'Bilal Sani — Level 2',
+      'Sumayyah Isa — Level 1',
+      'Omar Lawal — Level 3',
+      'Khadijah Garba — Level 2',
+      'Hamza Yusuf — Level 1',
+      'Salma Danladi — Level 4',
+      'Imran Aliyu — Level 3',
+      'Rahma Musa — Level 2',
+      'Mustafa Abdul — Level 1',
+      'Asiya Sulaiman — Level 2',
+      'Yahya Bashir — Level 3',
+      'Huda Ibrahim — Level 1',
+    ];
+
+    // Drag and drop logic for assigning students to class
+    function setupDragAndDrop() {
+      const lists = document.querySelectorAll('.student-list');
+
+      lists.forEach(list => {
+        list.addEventListener('dragstart', e => {
+          if (e.target.classList.contains('student-item')) {
+            e.target.classList.add('dragging');
+          }
+        });
+
+        list.addEventListener('dragend', e => {
+          if (e.target.classList.contains('student-item')) {
+            e.target.classList.remove('dragging');
+          }
+        });
+      });
+
+      const dropTargets = document.querySelectorAll('.student-list');
+      dropTargets.forEach(target => {
+        target.addEventListener('dragover', e => {
+          e.preventDefault();
+          target.classList.add('drop-target');
+        });
+
+        target.addEventListener('dragleave', () => {
+          target.classList.remove('drop-target');
+        });
+
+        target.addEventListener('drop', e => {
+          e.preventDefault();
+          const dragging = document.querySelector('.student-item.dragging');
+          if (dragging) {
+            target.appendChild(dragging);
+          }
+          target.classList.remove('drop-target');
+        });
+      });
+    }
+
+    setupDragAndDrop();
+
+    // Theme toggle (light / dark), shared with login page via localStorage key "mmc-theme"
+    (function () {
+      // Require a signed in teacher; otherwise go back to login
+      const signedIn = window.localStorage.getItem('mmc-signed-in');
+      if (signedIn !== 'true') {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // Populate All Students list after sign-in
+      if (allStudentsList) {
+        allStudentsList.innerHTML = '';
+        demoStudents.forEach(name => {
+          const li = document.createElement('li');
+          li.className = 'student-item';
+          li.draggable = true;
+          li.textContent = name;
+          allStudentsList.appendChild(li);
+        });
+      }
+
+      const saved = window.localStorage.getItem('mmc-theme');
+      if (saved === 'dark') {
+        document.body.classList.add('dark-mode');
+        if (themeToggle) themeToggle.textContent = 'Light mode';
+      }
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const isDark = document.body.classList.toggle('dark-mode');
+          themeToggle.textContent = isDark ? 'Light mode' : 'Dark mode';
+          window.localStorage.setItem('mmc-theme', isDark ? 'dark' : 'light');
+        });
+      }
+      // Clear signed-in flag when clicking Logout
+      const logoutLink = document.querySelector('a[href="login.html"]');
+      if (logoutLink) {
+        logoutLink.addEventListener('click', () => {
+          window.localStorage.removeItem('mmc-signed-in');
+        });
+      }
+    })();
+
+    // Helper: open My Class overlay
+    function openMyClassOverlay() {
+      if (!myClassList) return;
+      overlayStudents.innerHTML = '';
+
+      const items = myClassList.querySelectorAll('.student-item');
+      if (items.length === 0) {
+        const emptyMessage = document.createElement('p');
+        emptyMessage.className = 'muted';
+        emptyMessage.textContent = 'No students in My Class yet. Drag students into My Class first.';
+        overlayStudents.appendChild(emptyMessage);
+      } else {
+        items.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'my-class-student';
+          div.textContent = item.textContent;
+          div.addEventListener('click', () => {
+            document.querySelectorAll('.my-class-student').forEach(s => s.classList.remove('active'));
+            div.classList.add('active');
+            reviewStudent.value = item.textContent;
+          });
+          overlayStudents.appendChild(div);
+        });
+      }
+
+      reviewStudent.value = '';
+      reviewDate.value = '';
+      reviewRating.value = '';
+      reviewNotes.value = '';
+
+      overlayBackdrop.classList.add('active');
+    }
+
+    if (myClassBox) {
+      myClassBox.addEventListener('click', (e) => {
+        // avoid triggering when clicking directly on a dragged student
+        if (e.target.classList.contains('student-item')) return;
+        openMyClassOverlay();
+      });
+    }
+
+    if (overlayClose) {
+      overlayClose.addEventListener('click', () => {
+        overlayBackdrop.classList.remove('active');
+      });
+    }
+
+    if (reviewForm) {
+      reviewForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!reviewStudent.value) {
+          alert('Please select a student from the list on the left.');
+          return;
+        }
+        alert('Review saved (demo) for ' + reviewStudent.value + '.');
+      });
+    }
+  </script>
+</body>
+</html>

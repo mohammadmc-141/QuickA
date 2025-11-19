@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Memorization Profile</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { min-height: 100vh; background: #f3f4f6; color: #0f172a; display: flex; flex-direction: column; }
+    header { padding: 1rem 2rem; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; background: #ffffff; position: sticky; top: 0; z-index: 10; }
+    .brand { font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.8rem; color: #16a34a; }
+    .nav-links a { color: #4b5563; text-decoration: none; font-size: 0.85rem; margin-left: 1rem; }
+    .nav-links a:hover { color: #111827; }
+    .theme-toggle {
+      font-size: 0.75rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 0.25rem 0.7rem;
+      background: #f9fafb;
+      color: #111827;
+      cursor: pointer;
+      margin-right: 0.75rem;
+    }
+    main { padding: 2rem; max-width: 1100px; width: 100%; margin: 0 auto; }
+    h1 { font-size: 1.7rem; margin-bottom: 0.25rem; color: #111827; }
+    .subtitle { color: #4b5563; font-size: 0.9rem; margin-bottom: 1.75rem; }
+    .grid { display: grid; grid-template-columns: 1.2fr 2.2fr; gap: 1.75rem; align-items: flex-start; }
+    .card { background: #ffffff; border-radius: 0; padding: 1.5rem 1.75rem; border: 1px solid #e5e7eb; box-shadow: 0 10px 30px rgba(15,23,42,0.08); }
+    .card h2 { font-size: 1.05rem; margin-bottom: 0.9rem; color: #111827; }
+    .summary-row { font-size: 0.9rem; margin-bottom: 0.4rem; color: #111827; }
+    .summary-label { color: #6b7280; font-size: 0.8rem; }
+    .badge { display: inline-flex; align-items: center; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.7rem; background: #dcfce7; color: #166534; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.8rem; }
+    thead { background: #f9fafb; }
+    th, td { padding: 0.45rem 0.4rem; text-align: left; }
+    th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
+    tbody tr:nth-child(even) { background: #ffffff; }
+    tbody tr:nth-child(odd) { background: #f9fafb; }
+    tbody tr:hover { background: #ecfdf5; }
+    td { border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    form label { display: block; font-size: 0.8rem; margin-bottom: 0.25rem; color: #4b5563; }
+    form input, form textarea { width: 100%; padding: 0.55rem 0.65rem; border-radius: 0; border: 1px solid #d1d5db; background: #f9fafb; color: #111827; font-size: 0.85rem; }
+    form input:focus, form textarea:focus { outline: none; border-color: #22c55e; box-shadow: 0 0 0 1px #22c55e66; }
+    .field { margin-bottom: 0.7rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.45rem 0.9rem; border-radius: 0; border: none; cursor: pointer; font-size: 0.8rem; font-weight: 500; text-decoration: none; }
+    .btn-primary { background: #22c55e; color: #022c22; }
+    .btn-primary:hover { background: #16a34a; }
+    .btn-outline { background: transparent; color: #111827; border: 1px solid #d1d5db; }
+    .btn-outline:hover { background: #e5f9ed; }
+    .muted { font-size: 0.75rem; color: #6b7280; margin-top: 0.35rem; }
+
+    /* Dark mode overrides (match dashboard) */
+    body.dark-mode { background: #020617; color: #e5e7eb; }
+    body.dark-mode header { background: #020617; border-color: #111827; }
+    body.dark-mode .brand { color: #bbf7d0; }
+    body.dark-mode .nav-links a { color: #e5e7eb; }
+    body.dark-mode h1 { color: #f9fafb; }
+    body.dark-mode .subtitle { color: #9ca3af; }
+    body.dark-mode .card { background: #020617; border-color: #0f172a; box-shadow: 0 18px 40px rgba(0,0,0,0.65); }
+    body.dark-mode .summary-row { color: #d1fae5; }
+    body.dark-mode .summary-label { color: #a7f3d0; }
+    body.dark-mode .badge { background: #022c22; color: #bbf7d0; }
+    body.dark-mode table thead { background: #020617; }
+    body.dark-mode th { color: #a7f3d0; border-color: #0f766e; }
+    body.dark-mode tbody tr:nth-child(even) { background: #020617; }
+    body.dark-mode tbody tr:nth-child(odd) { background: #030712; }
+    body.dark-mode tbody tr:hover { background: #0f172a; }
+    body.dark-mode td { border-color: #020617; }
+    body.dark-mode form label { color: #d1fae5; }
+    body.dark-mode form input, body.dark-mode form textarea { background: #020617; border-color: #1f2937; color: #e5e7eb; }
+    body.dark-mode .muted { color: #9ca3af; }
+    body.dark-mode .btn-outline { color: #e5e7eb; border-color: #4b5563; }
+    body.dark-mode .theme-toggle { background: #020617; color: #e5e7eb; border-color: #4b5563; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">Maitama Islamic Centre</div>
+      <div style="font-size:0.85rem;color:#9ca3af;">Qur'an Memorization School &mdash; Student Profile</div>
+    </div>
+    <div class="nav-links">
+      <button type="button" id="theme-toggle" class="theme-toggle">Dark mode</button>
+      <a href="index.html">Back to Dashboard</a>
+      <a href="login.html">Logout</a>
+    </div>
+  </header>
+  <main>
+    <h1>Student Memorization Profile</h1>
+    <p class="subtitle">Full memorization and revision history for this student.</p>
+    <div class="grid">
+      <section class="card">
+        <h2>Student Overview</h2>
+        <div class="summary-row"><span class="summary-label">Student Name</span><br>Ahmad Ali</div>
+        <div class="summary-row"><span class="summary-label">Class / Level</span><br>Level 3</div>
+        <div class="summary-row"><span class="summary-label">Assigned Teacher</span><br>Ustadh Ahmed</div>
+        <div class="summary-row"><span class="summary-label">Total Surahs Started</span><br>7</div>
+        <div class="summary-row"><span class="summary-label">Average Rating</span><br><span class="badge">4.5 / 5</span></div>
+      </section>
+      <section class="card">
+        <h2>Memorization Log</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Surah</th>
+              <th>From Ayah</th>
+              <th>To Ayah</th>
+              <th>Mistakes in Hifdh</th>
+              <th>Mistakes in Tajweed</th>
+              <th>Revision Portion</th>
+              <th>Mistakes in Revision</th>
+              <th>Rating</th>
+              <th>Teacher's Remark</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2025-11-17</td>
+              <td>Al-Baqarah</td>
+              <td>1</td>
+              <td>10</td>
+              <td>2</td>
+              <td>1</td>
+              <td>Al-Fatihah (1&ndash;7)</td>
+              <td>0</td>
+              <td><span class="badge">4 / 5</span></td>
+              <td>Good effort. Continue revising and refine tajweed for the long vowels.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <section class="card" style="margin-top:1.75rem;">
+      <h2>Add New Memorization Entry</h2>
+      <form>
+        <div class="field">
+          <label for="date">Date</label>
+          <input id="date" name="date" type="date">
+        </div>
+        <div class="field">
+          <label for="surah">Surah</label>
+          <input id="surah" name="surah" type="text" placeholder="e.g. Al-Baqarah">
+        </div>
+        <div class="field">
+          <label for="from-ayah">From Ayah</label>
+          <input id="from-ayah" name="from_ayah" type="number" min="1">
+        </div>
+        <div class="field">
+          <label for="to-ayah">To Ayah</label>
+          <input id="to-ayah" name="to_ayah" type="number" min="1">
+        </div>
+        <div class="field">
+          <label for="mistakes-hifdh">Mistakes in Hifdh</label>
+          <input id="mistakes-hifdh" name="mistakes_hifdh" type="number" min="0">
+        </div>
+        <div class="field">
+          <label for="mistakes-tajweed">Mistakes in Tajweed</label>
+          <input id="mistakes-tajweed" name="mistakes_tajweed" type="number" min="0">
+        </div>
+        <div class="field">
+          <label for="revision-portion">Revision Portion</label>
+          <input id="revision-portion" name="revision_portion" type="text" placeholder="e.g. Al-Fatihah (1–7)">
+        </div>
+        <div class="field">
+          <label for="mistakes-revision">Mistakes in Revision</label>
+          <input id="mistakes-revision" name="mistakes_revision" type="number" min="0">
+        </div>
+        <div class="field">
+          <label for="rating">Rating (1 to 5)</label>
+          <input id="rating" name="rating" type="number" min="1" max="5">
+        </div>
+        <div class="field">
+          <label for="remark">Teacher's Remark</label>
+          <textarea id="remark" name="teacher_remark" rows="3" placeholder="Feedback about memorization and tajweed."></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Save Entry (Demo)</button>
+        <p class="muted">This is a demo form. In a full app, new entries would be saved and added to the log above.</p>
+      </form>
+    </section>
+  </main>
+  <script>
+    (function () {
+      const toggle = document.getElementById('theme-toggle');
+      const saved = window.localStorage.getItem('mmc-theme');
+      // Require a signed in teacher; otherwise go back to login
+      const signedIn = window.localStorage.getItem('mmc-signed-in');
+      if (signedIn !== 'true') {
+        window.location.href = 'login.html';
+        return;
+      }
+      if (saved === 'dark') {
+        document.body.classList.add('dark-mode');
+        if (toggle) toggle.textContent = 'Light mode';
+      }
+
+      if (toggle) {
+        toggle.addEventListener('click', () => {
+          const isDark = document.body.classList.toggle('dark-mode');
+          toggle.textContent = isDark ? 'Light mode' : 'Dark mode';
+          window.localStorage.setItem('mmc-theme', isDark ? 'dark' : 'light');
+        });
+      }
+      // Clear signed-in flag when clicking Logout
+      const logoutLink = document.querySelector('a[href="login.html"]');
+      if (logoutLink) {
+        logoutLink.addEventListener('click', () => {
+          window.localStorage.removeItem('mmc-signed-in');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
